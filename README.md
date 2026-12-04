@@ -1,30 +1,69 @@
-# Template for python repo
+# Python Template
 
-<p align="center">
-    <a href="./assets/coverage.svg" alt="Coverage">
-        <img src="./assets/coverage.svg"/>
-    </a>
-</p>
+Modern Python project template for FastAPI services and installable libraries, powered by `uv`, Ruff, Mypy, pytest, and `pip-audit`.
 
-Subtitle
+## Prerequisites
 
-# How to use this
+Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/):
 
-### 1. Fork the repo
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
-### 2. Install user level dependencies
+## Quick Start
 
-`pip install nox pre-commit`
+1. **Create a repository from this template** and clone it locally.
+2. **Customize project metadata** in `pyproject.toml` (project `name`, `description`, `authors`, and package path if renaming `src/app`).
+3. **Sync Python and dependencies** (`uv` reads `.python-version` and installs Python 3.12 + all locked dependencies into `.venv`):
 
-### 3. Set up pre-commit
+   ```bash
+   uv sync
+   ```
 
-`pre-commit install`
+4. **Install pre-commit hooks:**
 
-### 4. Write great code with great tests!
+   ```bash
+   uv run pre-commit install
+   ```
 
-`poetry run uvicorn src.app.main:app --reload --port=8080`
+## Running the FastAPI App
 
-### 5. Use Nox for testing
+```bash
+uv run uvicorn app.main:app --reload --port 8080
+```
 
-`nox`
-`nox -rs tests`
+Starter endpoints:
+- `GET /` — greeting payload
+- `GET /health` — health check
+- `GET /docs` — interactive OpenAPI documentation
+
+## Common Development Commands
+
+```bash
+# Run tests with branch coverage
+uv run pytest --cov --cov-report=term-missing
+
+# Lint (and optionally auto-fix)
+uv run ruff check .
+uv run ruff check --fix .
+
+# Format check / format
+uv run ruff format --check .
+uv run ruff format .
+
+# Static type checking
+uv run mypy src tests
+
+# Dependency vulnerability audit
+uv run pip-audit
+
+# Build wheel and sdist (for library projects)
+uv build
+```
+
+## Adding Dependencies
+
+```bash
+uv add <package>         # runtime dependency
+uv add --dev <package>   # development dependency
+```
