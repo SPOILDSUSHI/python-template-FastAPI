@@ -1,0 +1,31 @@
+{
+  "name": "python-template",
+  "build": {
+    "dockerfile": "../container/Dockerfile",
+    "context": "../container"
+  },
+  "remoteUser": "coder",
+  "workspaceFolder": "/home/coder/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/home/coder/workspace,type=bind",
+  "postCreateCommand": "uv sync",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/coder/workspace/.venv/bin/python",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,71 +1,61 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 ssh_init() {
-    Email=""
-    Password=""
-    while getopts ":ep:" option; do
-        case $option in
-            e) # Email
-                Email=$OPTARG;;
-            p) # password
-                Password=$OPTARG;;
-            \?) # Invalid option
-                echo "Error: Invalid option"
-                exit;;
+    local email=""
+    local password=""
+    local option
+    while getopts ":e:p:" option; do
+        case "$option" in
+            e)
+                email="$OPTARG"
+                ;;
+            p)
+                password="$OPTARG"
+                ;;
+            \?)
+                echo "Error: Invalid option -$OPTARG" >&2
+                return 1
+                ;;
         esac
     done
-    if ! test -f ~/.ssh/id_ed25519-github; then
-        ssh-keygen -t ed25519 -C "$Email" -N "$Password" -f ~/.ssh/id_ed25519-github -q
+
+    if [[ ! -f ~/.ssh/id_ed25519-github ]]; then
+        ssh-keygen -t ed25519 -C "$email" -N "$password" -f ~/.ssh/id_ed25519-github -q
     else
-        echo "Key already exists"
+        echo "SSH key already exists"
     fi
 }
 
-poetry_init() {
-    # remember to get correct python version setup with pyenv first 
-    
-    if ! test -d ~/.local/share/pypoetry; then
-        curl -sSL https://install.python-poetry.org | python -
-        echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-        mkdir $ZSH_CUSTOM/plugins/poetry
-        poetry completions zsh > $ZSH_CUSTOM/plugins/poetry/_poetry
-
+uv_init() {
+    if ! command -v uv >/dev/null 2>&1; then
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        export PATH="$HOME/.local/bin:$PATH"
     else
-        echo "Poetry is already installed"
+        echo "uv is already installed"
+    fi
+
+    if ! grep -q 'uv generate-shell-completion zsh' ~/.zshrc 2>/dev/null; then
+        echo 'eval "$(uv generate-shell-completion zsh)"' >> ~/.zshrc
+    fi
+
+    uv python install 3.12
+}
+
+install_omz() {
+    if [[ ! -d ~/.oh-my-zsh ]]; then
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh) --unattended"
+        sed -i -e 's/ZSH_THEME=.*/ZSH_THEME="af-magic"/' ~/.zshrc
+        sed -i -e 's/plugins=.*/plugins=(git python)/' ~/.zshrc
+    else
+        echo "Oh My Zsh is already installed"
     fi
 }
 
-"$@"
-
-if ! test -d ~/.oh-my-zsh; then
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh) --unattended"
-    sed -i -e 's/ZSH_THEME=.*/ZSH_THEME="af-magic"/' ~/.zshrc
-    sed -i -e 's/plugins=.*/plugins=(git python poetry pyenv)/' ~/.zshrc
+if [[ $# -gt 0 ]]; then
+    "$@"
 else
-    echo "OMZ is already installed"
+    install_omz
+    uv_init
 fi
-
-if ! test -d ~/.pyenv; then
-    curl https://pyenv.run | bash
-    echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zshrc
-    echo '[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.zshrc
-    echo 'eval "$(pyenv init -)"' >> ~/.zshrc
-    echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zprofile
-    echo '[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.zprofile
-    echo 'eval "$(pyenv init -)"' >> ~/.zprofile
-    export POETRY_VIRTUALENVS_IN_PROJECT=true
-    export POETRY_KEYRING_ENABLED=false
-
-else
-    echo "Pyenv is already installed"
-fi
-
-
-
-
-#ssh key add to zshrc
-# eval "$(ssh-agent -s)"
-# ssh-add ~/.ssh/id_ed25519-github
-
