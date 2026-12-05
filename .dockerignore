@@ -1,0 +1,17 @@
+.git
+.gitignore
+.venv
+.coverage
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.devcontainer
+__pycache__
+*.pyc
+*.pyo
+dist
+tests
+assets
+container
+scripts
+.pre-commit-config.yaml

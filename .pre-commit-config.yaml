@@ -27,3 +27,15 @@ repos:
         language: system
         types_or: [python, pyi]
         pass_filenames: false
+      - id: pytest
+        name: Pytest & Coverage
+        entry: uv run pytest --cov --cov-report=term-missing
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: pip-audit
+        name: Pip Audit
+        entry: uv run pip-audit --skip-editable
+        language: system
+        pass_filenames: false
+        always_run: true
