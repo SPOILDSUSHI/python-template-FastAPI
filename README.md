@@ -28,14 +28,46 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ## Running the FastAPI App
 
+Development (auto-reload):
+
 ```bash
 uv run uvicorn app.main:app --reload --port 8080
+```
+
+Production (Gunicorn with Uvicorn workers):
+
+```bash
+uv run gunicorn app.main:app --worker-class uvicorn_worker.UvicornWorker --bind 0.0.0.0:8080 --workers 4
 ```
 
 Starter endpoints:
 - `GET /` — greeting payload
 - `GET /health` — health check
 - `GET /docs` — interactive OpenAPI documentation
+
+## Docker (Production)
+
+Build and run directly with Docker:
+
+```bash
+docker build -t python-template:latest .
+docker run -d --name python-template -p 8080:8080 python-template:latest
+```
+
+Or with Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+Push to a container registry:
+
+```bash
+docker tag python-template:latest <registry>/<user>/python-template:latest
+docker push <registry>/<user>/python-template:latest
+```
+
+Override worker count at runtime with `-e WEB_CONCURRENCY=2` (defaults to `4`).
 
 ## Common Development Commands
 
