@@ -42,16 +42,23 @@ line-length = 88
 
 [tool.ruff.lint]
 select = [
-    "B",   # flake8-bugbear
-    "C90", # mccabe complexity
-    "D",   # pydocstyle
-    "E",   # pycodestyle errors
-    "F",   # pyflakes
-    "I",   # isort
-    "N",   # pep8-naming
-    "S",   # flake8-bandit
-    "UP",  # pyupgrade
-    "W",   # pycodestyle warnings
+    "ARG",   # flake8-unused-arguments
+    "ASYNC", # flake8-async
+    "B",     # flake8-bugbear
+    "BLE",   # flake8-blind-except
+    "C90",   # mccabe complexity
+    "D",     # pydocstyle
+    "DTZ",   # flake8-datetimez
+    "E",     # pycodestyle errors
+    "F",     # pyflakes
+    "FAST",  # FastAPI
+    "I",     # isort
+    "N",     # pep8-naming
+    "RUF",   # Ruff-specific rules
+    "S",     # flake8-bandit
+    "TRY",   # tryceratops
+    "UP",    # pyupgrade
+    "W",     # pycodestyle warnings
 ]
 ignore = [
     "D100", # missing docstring in public module
